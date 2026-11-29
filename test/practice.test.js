@@ -163,6 +163,28 @@ test('same-day session resumes across clients, retries once and rejects conflict
   });
 });
 
+test('session page denies framing and preserves the asset response', async () => {
+  const page = '<main>Practice session</main>';
+  const asset = new Response(page, {
+    headers: {
+      'Content-Type': 'text/html',
+      'Content-Security-Policy': "script-src 'self'",
+    },
+  });
+  const response = await serve(
+    new Request('http://127.0.0.1:8787/session/'),
+    { ASSETS: { fetch: async () => asset } },
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Type'), 'text/html');
+  assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
+  assert.equal(
+    response.headers.get('Content-Security-Policy'),
+    "script-src 'self', frame-ancestors 'none'",
+  );
+  assert.equal(await response.text(), page);
+});
+
 test('production rejects unconfigured, missing and invalid credentials before serving assets or data', async () => {
   const env = {
     ACCESS_TEAM_DOMAIN: 'team.cloudflareaccess.com',

@@ -69,7 +69,13 @@ async function update(request, db, today) {
 
 export async function serve(request, env) {
   const path = new URL(request.url).pathname;
-  if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
+  if (!path.startsWith('/api/')) {
+    const asset = await env.ASSETS.fetch(request);
+    const response = new Response(asset.body, asset);
+    response.headers.append('Content-Security-Policy', "frame-ancestors 'none'");
+    response.headers.set('X-Frame-Options', 'DENY');
+    return response;
+  }
   const today = practiceDate();
   if (request.method === 'GET' && path === '/api/history') {
     const { results: sessions } = await env.DB.prepare(
