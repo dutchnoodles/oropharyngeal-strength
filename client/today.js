@@ -50,7 +50,7 @@ async function showToday() {
       ? 'View session'
       : status === 'partial'
         ? 'Resume session'
-        : 'Start session';
+        : 'Open guided session';
   byId('session-status').textContent =
     status === 'completed'
       ? 'Completed today'

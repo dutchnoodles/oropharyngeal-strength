@@ -59,8 +59,7 @@ function toggleClock(panel) {
   }
   paintClock(panel);
 }
-function display() {
-  byId('loading').hidden = true;
+function display(focusStep = false) {
   panels.forEach((panel, i) => {
     panel.hidden = i !== session.step;
   });
@@ -69,7 +68,7 @@ function display() {
   stopClock();
   if (!exercise) return;
   const panel = panels[session.step];
-  if (shown !== -1 && shown !== session.step) {
+  if (focusStep || (shown !== -1 && shown !== session.step)) {
     const heading = panel.querySelector('h2');
     heading.tabIndex = -1;
     heading.focus();
@@ -110,10 +109,15 @@ function clearPending() {
   byId('retry').hidden = true;
   lock(false);
 }
+function offerRetry() {
+  speak('Save unconfirmed. Your action is held for retry.');
+  byId('retry').hidden = false;
+}
 async function save() {
   if (sending || !pending) return;
   sending = true;
   lock(true);
+  byId('start').hidden = true;
   byId('retry').hidden = true;
   speak('Saving…');
   try {
@@ -128,7 +132,6 @@ async function save() {
       panels.forEach((p) => {
         p.hidden = true;
       });
-      byId('loading').hidden = true;
       speak(
         'A new Amsterdam practice day has started. Return to Today to begin. Your previous progress is saved.',
       );
@@ -136,18 +139,17 @@ async function save() {
     }
     const stale = response.status === 409 && data.code === 'stale';
     if (!response.ok && !stale) throw new Error('Save failed');
+    const starting = pending.action === 'start' && !session;
     session = data.session;
     clearPending();
-    display();
+    display(starting);
     speak(
       stale
         ? 'Progress changed on another device. The latest saved count is shown. Check it before confirming again.'
         : '',
     );
   } catch {
-    byId('loading').hidden = true;
-    speak('Save unconfirmed. Your action is held for retry.');
-    byId('retry').hidden = false;
+    offerRetry();
   } finally {
     sending = false;
   }
@@ -184,6 +186,7 @@ for (const [i, panel] of panels.entries()) {
     .querySelector('.duration')
     ?.addEventListener('change', () => resetClock(panel, exercises[i]));
 }
+byId('start').onclick = () => act('start');
 byId('retry').onclick = save;
 async function open() {
   const data = await get('/api/today');
@@ -194,9 +197,14 @@ async function open() {
   } catch {
     pending = null;
   }
+  byId('loading').hidden = true;
   if (session) display();
-  if (pending) return save();
-  if (!session) act('start');
+  if (pending) {
+    lock(true);
+    offerRetry();
+  } else if (!session) {
+    byId('start').hidden = false;
+  }
 }
 open().catch(() => {
   byId('loading').hidden = true;
