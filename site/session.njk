@@ -8,6 +8,7 @@ script: session.js
 <div class="pageheading"><div><p class="eyebrow">Today’s practice</p><h1>Guided session</h1></div><a href="/" class="text-link">Return to today</a></div>
 {% include "practice-note.njk" %}
 <div class="session-panel"><p id="loading" role="status">Opening your session…</p>
+<button id="start" class="button" type="button" hidden>Start session</button>
 {% for ex in exercises %}<section class="exercise-step" data-step="{{ loop.index0 }}" hidden>
 <div class="step-top"><span class="pill">{{ groups[ex.group].short }}</span><span>Step {{ loop.index }} of {{ exercises | length }}</span></div>
 <progress max="{{ exercises | length }}" value="{{ loop.index }}" aria-label="Step {{ loop.index }} of {{ exercises | length }}"></progress>
