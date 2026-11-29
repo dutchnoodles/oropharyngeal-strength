@@ -1,0 +1,11 @@
+---
+layout: layout.njk
+title: Exercise guide
+section: guide
+---
+{% from "icons.njk" import icon %}
+<div class="pageheading"><div><p class="eyebrow">Practice journal</p><h1>Exercise guide</h1></div></div>
+{% include "practice-note.njk" %}
+<div class="guide-layout"><aside><h2>Exercise groups</h2>{% for group in groups %}<a href="#group-{{ loop.index }}">{{ icon(group.icon) }}{{ group.name }}</a>{% endfor %}</aside>
+<div>{% for group in groups %}<section class="guide-group" id="group-{{ loop.index }}"><h2><span class="anatomy anatomy-{{ loop.index }}">{{ icon(group.icon) }}</span>{{ group.name }}</h2>
+{% for ex in group.exercises %}<article id="{{ ex.id }}"><h3>{{ ex.name }}</h3><p class="dose">{{ ex.target }}</p><p>{{ ex.instruction }}</p></article>{% endfor %}</section>{% endfor %}</div></div>

@@ -1,0 +1,14 @@
+{% from "icons.njk" import icon %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#143e37"><meta name="robots" content="noindex,nofollow">
+<title>{{ title }} · Palate</title><link rel="stylesheet" href="{{ 'style.css' | asset }}">
+{% if script %}<script type="module" src="{{ script | asset }}"></script>{% endif %}
+</head><body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="/"><span class="brandmark">{{ icon('brand') }}</span>Palate</a>
+<nav aria-label="Main navigation">
+{% for item in [['Today','/','today'],['Exercise guide','/guide/','guide'],['Progress','/progress/','progress']] %}
+<a href="{{ item[1] }}" {% if section == item[2] %}aria-current="page"{% endif %}>{{ icon(item[2]) }}{{ item[0] }}</a>{% endfor %}
+</nav></div></header>
+<main id="main">{{ content | safe }}</main>
+<footer><span>{{ icon('brand') }} Palate <span class="divider">/</span> Personal practice</span><a href="/references/#disclaimer">Disclaimer and clinical references</a></footer>
+</body></html>

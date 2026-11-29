@@ -1,0 +1,21 @@
+---
+layout: layout.njk
+title: Guided session
+section: today
+script: session.js
+---
+{% from "icons.njk" import icon %}
+<div class="pageheading"><div><p class="eyebrow">Today’s practice</p><h1>Guided session</h1></div><a href="/" class="text-link">Return to today</a></div>
+{% include "practice-note.njk" %}
+<div class="session-panel"><p id="loading" role="status">Opening your session…</p>
+{% for ex in exercises %}<section class="exercise-step" data-step="{{ loop.index0 }}" hidden>
+<div class="step-top"><span class="pill">{{ groups[ex.group].short }}</span><span>Step {{ loop.index }} of {{ exercises | length }}</span></div>
+<progress max="{{ exercises | length }}" value="{{ loop.index }}" aria-label="Step {{ loop.index }} of {{ exercises | length }}"></progress>
+<h2>{{ ex.name }}</h2><p class="dose">{{ ex.target }}</p><p class="instruction">{{ ex.instruction }}</p>
+{% if ex.seconds %}<div class="timer"><div><label>Hold timer {% if ex.secondsMax %}<select class="duration" aria-label="Hold duration in seconds">{% for sec in range(ex.seconds, ex.secondsMax + 1) %}<option value="{{ sec }}">{{ sec }} sec</option>{% endfor %}</select>{% endif %}</label>
+<strong class="clock-value">{{ ex.seconds }}s</strong></div><div class="timer-actions"><button type="button" class="secondary toggle">Start timer</button><button type="button" class="subtle reset">Reset</button></div></div>{% endif %}
+<p class="rep-count"></p><div class="actions"><button class="button confirm" type="button">{% if ex.cue %}Acknowledge reminder{% elif ex.unit %}Confirm set{% else %}Confirm rep{% endif %}</button>
+{% if ex.max %}<button class="secondary finish-range" hidden>Finish exercise</button>{% endif %}</div></section>{% endfor %}
+<section id="complete" hidden><span class="complete-mark">{{ icon('check') }}</span><h2>Session recorded</h2><p>Today’s steps are logged.</p><a class="button" href="/progress/">View progress</a></section>
+<p id="feedback" role="status"></p><button id="retry" class="secondary" hidden>Retry save</button></div>
+<noscript>Enable JavaScript for guided sessions, or open the <a href="/guide/">exercise guide</a>.</noscript>

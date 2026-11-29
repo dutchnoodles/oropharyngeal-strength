@@ -1,0 +1,5 @@
+{% from "icons.njk" import icon %}
+<div class="routine-list">{% for group in groups %}
+<details class="routine"><summary><span class="anatomy anatomy-{{ loop.index }}">{{ icon(group.icon) }}</span>
+<span class="routine-name">{{ group.name }}<small>{{ group.exercises | length }} steps</small></span>{{ icon('chevron') }}</summary>
+<ol>{% for ex in group.exercises %}<li><a href="/guide/#{{ ex.id }}">{{ ex.name }}</a><small>{{ ex.target }}</small></li>{% endfor %}</ol></details>{% endfor %}</div>
